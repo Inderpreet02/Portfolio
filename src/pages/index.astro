@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { getProjects } from '../lib/content';
+import { site } from '../site';
+
+const projects = await getProjects();
+const featured = projects.filter((project) => project.data.featured);
+const selected = (featured.length > 0 ? featured : projects).slice(0, 3);
+---
+
+<Base>
+  <section>
+    <h1 class="text-2xl font-medium tracking-tight text-zinc-100">{site.name}</h1>
+    <p class="mt-1 font-mono text-sm text-zinc-500">{site.role}</p>
+    <div class="mt-8 space-y-4 leading-7">
+      {site.intro.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <a href="/resume" class="link text-sm">View resume</a>
+      <SocialLinks />
+    </div>
+  </section>
+
+  {
+    selected.length > 0 && (
+      <section class="mt-20" aria-labelledby="selected-work">
+        <div class="flex items-baseline justify-between">
+          <h2 id="selected-work" class="eyebrow">
+            Selected work
+          </h2>
+          <a href="/projects" class="text-sm text-zinc-500 transition-colors hover:text-zinc-100">
+            All projects →
+          </a>
+        </div>
+        <ul class="mt-4 divide-y divide-zinc-800/80">
+          {selected.map((project) => (
+            <li>
+              <a href={`/projects/${project.id}`} class="group flex items-baseline justify-between gap-6 py-5">
+                <div>
+                  <h3 class="text-zinc-100 transition-colors group-hover:text-amber-400">{project.data.title}</h3>
+                  <p class="mt-1 text-sm leading-6 text-zinc-500">{project.data.summary}</p>
+                </div>
+                <span class="shrink-0 font-mono text-xs text-zinc-600">{project.data.date.getUTCFullYear()}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

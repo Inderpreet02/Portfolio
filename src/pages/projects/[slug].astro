@@ -1,0 +1,85 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import StackList from '../../components/StackList.astro';
+import { getProjects } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, date, role, stack, repo, live, cover, coverAlt } = project.data;
+const { Content } = await render(project);
+
+const links = [
+  { label: 'Live', href: live },
+  { label: 'Source', href: repo },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+---
+
+<Base title={title} description={summary}>
+  <article>
+    <a href="/projects" class="text-sm text-zinc-500 transition-colors hover:text-zinc-100">← Projects</a>
+
+    <header class="mt-10">
+      <h1 class="text-3xl font-medium tracking-tight text-balance text-zinc-100">{title}</h1>
+      <p class="mt-3 text-lg leading-8 text-zinc-400">{summary}</p>
+
+      <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-zinc-800/80 py-6 text-sm sm:grid-cols-3">
+        <div>
+          <dt class="eyebrow">Role</dt>
+          <dd class="mt-1.5 text-zinc-200">{role}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Year</dt>
+          <dd class="mt-1.5 text-zinc-200">{date.getUTCFullYear()}</dd>
+        </div>
+        {
+          links.length > 0 && (
+            <div>
+              <dt class="eyebrow">Links</dt>
+              <dd class="mt-1.5 flex gap-4">
+                {links.map(({ label, href }) => (
+                  <a href={href} class="link" target="_blank" rel="noopener noreferrer">
+                    {label}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+
+      <StackList items={stack} class="mt-6" />
+    </header>
+
+    {
+      cover && (
+        <Image
+          src={cover}
+          alt={coverAlt ?? ''}
+          widths={[640, 1280]}
+          sizes="(min-width: 672px) 624px, 100vw"
+          class="mt-12 w-full rounded-xl border border-zinc-800"
+          loading="eager"
+        />
+      )
+    }
+
+    <div
+      class="prose mt-12 max-w-none prose-zinc prose-invert prose-headings:font-medium prose-headings:tracking-tight prose-a:text-amber-400 prose-a:underline-offset-4 prose-code:before:content-none prose-code:after:content-none prose-img:rounded-xl prose-img:border prose-img:border-zinc-800"
+    >
+      <Content />
+    </div>
+  </article>
+</Base>

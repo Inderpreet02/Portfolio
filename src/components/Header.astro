@@ -1,0 +1,35 @@
+---
+import { site } from '../site';
+import { getPosts } from '../lib/content';
+
+// The Blog link stays hidden until at least one post is published.
+const hasPosts = (await getPosts()).length > 0;
+
+const path = Astro.url.pathname;
+const links = [
+  { href: '/projects', label: 'Projects' },
+  ...(hasPosts ? [{ href: '/blog', label: 'Blog' }] : []),
+  { href: '/resume', label: 'Resume' },
+].map((link) => ({ ...link, active: path === link.href || path.startsWith(`${link.href}/`) }));
+---
+
+<header class="flex items-center justify-between py-8">
+  <a href="/" class="font-medium text-zinc-100 transition-colors hover:text-amber-400">{site.name}</a>
+  <nav aria-label="Main">
+    <ul class="flex gap-6 text-sm">
+      {
+        links.map(({ href, label, active }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              class:list={['transition-colors hover:text-zinc-100', active ? 'text-zinc-100' : 'text-zinc-500']}
+            >
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

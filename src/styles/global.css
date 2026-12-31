@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: #0a0a0a;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    @apply text-zinc-300 antialiased;
+  }
+
+  body {
+    @apply font-sans;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-amber-400/25 text-amber-50;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-4 outline-amber-400;
+  }
+}
+
+/* Inline text link: quiet underline that warms to amber on hover. */
+@utility link {
+  @apply text-zinc-100 underline decoration-zinc-700 underline-offset-4 transition-colors hover:decoration-amber-400;
+}
+
+/* Small uppercase mono label used for section headings and metadata. */
+@utility eyebrow {
+  @apply font-mono text-xs tracking-widest text-zinc-500 uppercase;
+}

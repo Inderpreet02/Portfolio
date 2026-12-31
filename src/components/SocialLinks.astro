@@ -1,0 +1,29 @@
+---
+import { socials } from '../site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-x-5 gap-y-2 text-sm', className]}>
+  {
+    socials.map(({ label, href }) => {
+      const external = href.startsWith('http');
+      return (
+        <li>
+          <a
+            href={href}
+            class="text-zinc-500 transition-colors hover:text-amber-400"
+            {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+          >
+            {label}
+            {external && <span aria-hidden="true">↗</span>}
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

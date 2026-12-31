@@ -1,0 +1,53 @@
+---
+title: Slow House — Web Performance Workbook
+summary: A deliberately slow Next.js storefront paired with an optimized reference and 24 hands-on exercises for diagnosing and fixing Core Web Vitals.
+date: 2026-12-09
+role: Solo — design, build, tooling
+stack: [Next.js, React, TypeScript, Playwright, Lighthouse]
+repo: https://github.com/Inderpreet02/web-performance-work-book
+featured: true
+---
+
+## The problem
+
+Most performance advice is abstract: "lazy load images", "reduce JavaScript". It's hard to build intuition without a realistic app where the bottlenecks are real, measurable, and fixable one hypothesis at a time.
+
+## What I built
+
+A fictional e-commerce frontend — catalog, search, categories, sorting, product pages, a persistent bag, discounts and a demo checkout — that ships in two modes:
+
+- **`/slow`** — an intentionally unoptimized baseline.
+- **`/fast`** — an optimized reference of the same store.
+- **`/exercises`** — a 24-part handbook, each lesson with a diagnosis, assignments, measurable acceptance criteria, tradeoffs and code anchors.
+
+## What makes the baseline slow
+
+| Area | Baseline | Reference |
+| --- | --- | --- |
+| Rendering | 950 ms simulated upstream wait per SSR request | SSG + 300 s ISR |
+| Data | Empty HTML, then an 800 ms API call after hydration | Products in initial HTML |
+| Hero | Inserted 3.2 s after hydration, large PNG | Server-rendered, preloaded, AVIF/WebP |
+| JavaScript | Eager 16,000-row irrelevant search index | Excluded from the route |
+| Interactions | 240–340 ms synchronous work per search/add | Tiny local filtering |
+| Reviews | Eager module | Intersection-triggered dynamic import |
+
+The delays are explicit synthetic fixtures; the resulting transfer, layout shifts, long tasks and browser timings are real.
+
+## Measuring it honestly
+
+Playwright tests run both modes against a production server and assert relative budgets — lower TTFB, 25% less initial JavaScript, 70% smaller hero, CLS ≤ 0.1, and faster clicks. A Lighthouse script alternates slow/fast runs on fresh Chrome profiles with mobile throttling and keeps observing after load so late layout shifts can't escape the audit.
+
+## Results
+
+Median of three local Lighthouse mobile runs:
+
+| Metric | Baseline | Reference |
+| --- | ---: | ---: |
+| Performance score | 43 | 100 |
+| LCP | 7,800 ms | 681 ms |
+| CLS | 0.290 | 0 |
+| TBT | 735 ms | 14 ms |
+| JavaScript transfer | 1,031 KiB | 133 KiB |
+| Total transfer | 8.25 MiB | 206 KiB |
+
+A separate interaction test recorded a 368 ms baseline click versus 32 ms in the reference.
