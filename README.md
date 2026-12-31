@@ -1,43 +1,70 @@
-# Astro Starter Kit: Minimal
+# Inderpreet Singh — Portfolio
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Personal site of **Inderpreet Singh**, Software Development Engineer at Bajaj Finserv Health (Pune, India). 3.6+ years building customer-facing web products with Next.js, React, Node.js, NestJS, TypeScript and SQL, with a focus on web performance and SEO.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- GitHub: [Inderpreet02](https://github.com/Inderpreet02)
+- LinkedIn: [inderpreet-singh-in](https://www.linkedin.com/in/inderpreet-singh-in)
+- Email: [inder192002@gmail.com](mailto:inder192002@gmail.com)
 
-## 🚀 Project Structure
+## Stack
 
-Inside of your Astro project, you'll see the following folders and files:
+- [Astro](https://astro.build) — static site, zero client JavaScript by default
+- MDX content collections with type-checked frontmatter
+- Tailwind CSS v4 + `@tailwindcss/typography`
+- Geist / Geist Mono (self-hosted via Fontsource)
+- Dark theme, amber accent
+
+## Project structure
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── content/
+│   ├── projects/        # Project case studies (.mdx); filename = URL slug
+│   └── blog/            # Blog posts (.md/.mdx); Blog link appears after the first post
+├── content.config.ts    # Collection schemas (frontmatter validation)
+├── data/resume.ts       # Experience, skills, education for /resume
+├── site.ts              # Name, role, intro, social links
+├── lib/content.ts       # Collection queries (drafts hidden in production)
+├── components/          # Header, Footer, ProjectCard, StackList, SocialLinks
+├── layouts/Base.astro   # HTML shell, meta tags, fonts
+├── pages/               # Routes: /, /projects, /projects/[slug], /resume
+└── styles/global.css    # Theme tokens and base styles
+public/
+└── resume.pdf           # Download button on /resume shows when this file exists
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Content
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+**Add a project:** create `src/content/projects/<slug>.mdx`:
 
-Any static assets, like images, can be placed in the `public/` directory.
+```yaml
+---
+title: Project name
+summary: One-sentence description.
+date: 2026-12-09
+role: Solo — design, build, tooling
+stack: [Next.js, TypeScript]
+repo: https://github.com/Inderpreet02/<repo>   # optional
+live: https://example.com                     # optional
+cover: ./<slug>/cover.png                     # optional, relative to the file
+coverAlt: Description of the cover            # recommended with cover
+featured: true                                # show on the home page
+draft: false                                  # drafts appear in dev only
+---
+```
 
-## 🧞 Commands
+**Update the resume:** edit `src/data/resume.ts` and replace `public/resume.pdf`.
 
-All commands are run from the root of the project, from a terminal:
+## Commands
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+| Command           | Action                                      |
+| :---------------- | :------------------------------------------ |
+| `npm install`     | Install dependencies                        |
+| `npm run dev`     | Dev server at `localhost:4321`              |
+| `npm run check`   | Type-check `.astro` and `.ts` files         |
+| `npm run build`   | Build the static site to `./dist/`          |
+| `npm run preview` | Serve the production build locally          |
 
-## 👀 Want to learn more?
+## Deployment
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Static output; deploys to Vercel with zero configuration. Push to GitHub and import the repository in Vercel.
